@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" width="128" height="128">
+  <defs>
+    <!-- Gradiente oficial DevStudio -->
+    <linearGradient id="ds-bg-grad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#67e8f9"/>
+      <stop offset="58%" stop-color="#2563eb"/>
+      <stop offset="100%" stop-color="#172554"/>
+    </linearGradient>
+
+    <!-- Sombra suave para apresentações -->
+    <filter id="ds-shadow" x="-20%" y="-20%" width="150%" height="150%">
+      <feDropShadow dx="0" dy="6" stdDeviation="8" flood-color="#2563eb" flood-opacity="0.35"/>
+    </filter>
+  </defs>
+
+  <!-- Fundo com cantos arredondados -->
+  <rect x="8" y="8" width="112" height="112" rx="32" fill="url(#ds-bg-grad)" filter="url(#ds-shadow)"/>
+
+  <!-- Quadrado central interno branco -->
+  <rect x="46" y="46" width="36" height="36" rx="10" fill="none" stroke="#ffffff" stroke-width="8"/>
+</svg>
