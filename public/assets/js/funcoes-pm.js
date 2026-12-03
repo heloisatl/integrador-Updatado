@@ -6,6 +6,7 @@
     let arquivoImagemSelecionado = null;
     let larguraPrevia = 1200;
     let alteracoesPendentes = false;
+    let previaGerada = false;
     let saindoParaMvc = false;
 
     const buscar = (id) => document.getElementById(id);
@@ -45,13 +46,17 @@
     function obterNomeArquivoImagem(arquivo) {
         const extensoes = {
             'image/jpeg': 'jpg',
+            'image/jpg': 'jpg',
+            'image/pjpeg': 'jpg',
             'image/png': 'png',
             'image/gif': 'gif',
             'image/webp': 'webp'
         };
+        const extArquivo = (arquivo.name.match(/\.([a-z0-9]+)$/i)?.[1] || '').toLowerCase();
+        const ext = extensoes[arquivo.type] || (extArquivo === 'jpeg' ? 'jpg' : extArquivo) || 'png';
         const nomeBase = ler('nomeImagem') || arquivo.name.replace(/\.[^.]+$/, '');
         const nomeSeguro = nomeBase.replace(/[^A-Za-z0-9_-]/g, '') || 'imagem';
-        return `${nomeSeguro}.${extensoes[arquivo.type]}`;
+        return `${nomeSeguro}.${ext}`;
     }
 
     function obterImagem(paraDownload = false) {
@@ -225,6 +230,7 @@ img { max-width: 100%; width: ${largura === 'auto' ? 'auto' : largura + 'px'}; }
     }
 
     function atualizarSaida() {
+        previaGerada = true;
         buscar('codeCSS').value = gerarCss();
         buscar('codeHTML').value = gerarHtml();
         renderizarPrevia();
@@ -391,7 +397,6 @@ img { max-width: 100%; width: ${largura === 'auto' ? 'auto' : largura + 'px'}; }
         buscar('adicionarLink')?.addEventListener('click', adicionarLink);
         buscar('semNavegacao')?.addEventListener('change', () => {
             atualizarNavegacao();
-            atualizarSaida();
         });
         buscar('visualizarPrevia')?.addEventListener('click', atualizarSaida);
         buscar('usarNoMvcCreator')?.addEventListener('click', () => {
@@ -423,17 +428,17 @@ img { max-width: 100%; width: ${largura === 'auto' ? 'auto' : largura + 'px'}; }
             larguraPrevia = Number.parseInt(botao.dataset.largura, 10);
             document.querySelectorAll('[data-largura]').forEach((item) => item.classList.remove('pm-tela-ativa'));
             botao.classList.add('pm-tela-ativa');
-            atualizarSaida();
+            if (previaGerada) {
+                atualizarSaida();
+            }
         }));
         buscar('pageMaker')?.addEventListener('input', () => {
             alteracoesPendentes = true;
-            atualizarSaida();
         });
         buscar('pageMaker')?.addEventListener('change', () => { alteracoesPendentes = true; });
         buscar('pageMaker')?.addEventListener('click', (evento) => {
             if (evento.target.closest('#adicionarLink, .pm-botao-pequeno, [data-largura]')) {
                 alteracoesPendentes = true;
-                atualizarSaida();
             }
         });
         window.addEventListener('beforeunload', (evento) => {
@@ -443,21 +448,21 @@ img { max-width: 100%; width: ${largura === 'auto' ? 'auto' : largura + 'px'}; }
         });
         buscar('fileImagem')?.addEventListener('change', (evento) => {
             const arquivo = evento.target.files[0];
-            const tiposAceitos = ['image/jpeg', 'image/png', 'image/gif', 'image/webp'];
+            const tiposAceitos = ['image/jpeg', 'image/jpg', 'image/pjpeg', 'image/png', 'image/gif', 'image/webp'];
+            const extensoesAceitas = /\.(jpe?g|png|gif|webp)$/i;
             if (!arquivo) {
                 if (imagemSelecionada.startsWith('blob:')) URL.revokeObjectURL(imagemSelecionada);
                 arquivoImagemSelecionado = null;
                 imagemSelecionada = '';
-                atualizarSaida();
                 return;
             }
-            if (!tiposAceitos.includes(arquivo.type) || arquivo.size > 10 * 1024 * 1024) {
+            const tipoValido = tiposAceitos.includes(arquivo.type) || (arquivo.type === '' && extensoesAceitas.test(arquivo.name));
+            if (!tipoValido || arquivo.size > 10 * 1024 * 1024) {
                 evento.target.value = '';
                 if (imagemSelecionada.startsWith('blob:')) URL.revokeObjectURL(imagemSelecionada);
                 arquivoImagemSelecionado = null;
                 imagemSelecionada = '';
                 buscar('pmHistoricoStatus').textContent = 'Selecione uma imagem JPG, PNG, GIF ou WebP de até 10 MB.';
-                atualizarSaida();
                 return;
             }
             if (imagemSelecionada.startsWith('blob:')) URL.revokeObjectURL(imagemSelecionada);
@@ -465,7 +470,6 @@ img { max-width: 100%; width: ${largura === 'auto' ? 'auto' : largura + 'px'}; }
             buscar('urlImagem').value = '';
             imagemSelecionada = URL.createObjectURL(arquivo);
             buscar('pmHistoricoStatus').textContent = '';
-            atualizarSaida();
         });
         buscar('urlImagem')?.addEventListener('input', () => {
             if (ler('urlImagem') && arquivoImagemSelecionado) {
@@ -473,7 +477,6 @@ img { max-width: 100%; width: ${largura === 'auto' ? 'auto' : largura + 'px'}; }
                 arquivoImagemSelecionado = null;
                 imagemSelecionada = '';
                 buscar('fileImagem').value = '';
-                atualizarSaida();
             }
             buscar('pmHistoricoStatus').textContent = '';
         });
