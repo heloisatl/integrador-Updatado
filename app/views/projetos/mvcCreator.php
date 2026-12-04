@@ -3,7 +3,7 @@ include_once(__DIR__ . "/../include/head.php");
 include_once(__DIR__ . "/../include/navigation.php");
 ?>
 
-    <link rel="stylesheet" href="<?= URL_BASE_CSS ?>/pagina-mvc.css">
+    <link rel="stylesheet" href="<?= URL_BASE_CSS ?>/pagina-mvc.css?v=<?= filemtime(__DIR__ . '/../../../public/assets/css/pagina-mvc.css') ?>">
 
     <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined" rel="stylesheet" />
 

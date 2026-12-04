@@ -39,6 +39,13 @@ class PhpMeuAmigoController extends Controller{
         try {
             $id_usuario = $_SESSION['usuario_logado']->getIdUsuario();
             $bancos = $this->bancoService->getBancoByUsuario($id_usuario);
+            if (is_array($bancos)) {
+                foreach ($bancos as &$b) {
+                    $b['tem_senha'] = !empty($b['senha_banco']);
+                    $b['senha_banco'] = '';
+                }
+                unset($b);
+            }
 
             header('Content-Type: application/json; charset=utf-8');
             echo json_encode(['sucesso' => true, 'bancos' => $bancos ?? []]);
@@ -73,6 +80,9 @@ class PhpMeuAmigoController extends Controller{
                     header('Content-Type: application/json; charset=utf-8');
                     echo json_encode(['sucesso' => false, 'mensagem' => 'Banco nao encontrado ou sem permissao.']);
                     return;
+                }
+                if ($senha_banco === '' && !empty($banco['senha_banco'])) {
+                    $senha_banco = $banco['senha_banco'];
                 }
                 $this->bancoService->updateConfig($id_banco, $nome_banco, $usuario_banco, $senha_banco, $host, $porta);
                 $mensagem = 'Configuracoes atualizadas com sucesso!';

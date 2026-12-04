@@ -256,14 +256,75 @@ img { max-width: 100%; width: ${largura === 'auto' ? 'auto' : largura + 'px'}; }
         });
     }
 
+    function anexarDadosEstilo(dados, html, css) {
+        const linksLista = [...document.querySelectorAll('input[name="links"]')].map((link) => {
+            const url = link.closest('.pm-grupo-link')?.querySelector('input[name="href"]')?.value.trim() || '';
+            return link.value.trim() && url ? { texto: link.value.trim(), href: url } : null;
+        }).filter(Boolean);
+
+        const campos = {
+            nome_arquivo: `${obterNomeArquivo()}.html`,
+            texto_cabecalho: ler('textoCabecalho', 'Meu Projeto'),
+            titulo_aba: ler('tituloAba', 'Meu Projeto'),
+            cor_fundo: ler('corFundo', '#ffffff'),
+            cor_fonte: ler('corFonte', '#000000'),
+            tamanho_fonte: ler('tamanhoFonte', 'medium'),
+            tipo_layout: ler('tipoLayout', '1'),
+            alinhamento_horizontal: ler('alinhamentoHorizontal', 'flex-start'),
+            alinhamento_vertical: ler('alinhamentoVertical', 'flex-start'),
+            margem_pagina: ler('margemPagina', '24'),
+            preenchimento_pagina: ler('preenchimentoPagina', '24'),
+            cabecalho_fixo: marcado('cabecalhoFixo') ? '1' : '0',
+            url_fonte: ler('urlFonte'),
+            peso_fonte: ler('pesoFonte', '400'),
+            altura_linha: ler('alturaLinha', '1.5'),
+            raio_borda: ler('raioBorda', '8'),
+            tipo_sombra: ler('tipoSombra', 'none'),
+            imagem_fundo: ler('imagemFundo'),
+            cor_gradiente_inicial: ler('corGradienteInicial', '#ffffff'),
+            cor_gradiente_final: ler('corGradienteFinal', '#e8e8ff'),
+            opacidade_fundo: ler('opacidadeFundo', '100'),
+            sem_navegacao: marcado('semNavegacao') ? '1' : '0',
+            cor_links: ler('corLinks', '#0000ff'),
+            estilo_links: document.querySelector('input[name="estiloLinks"]:checked')?.value === '0' ? '0' : '1',
+            links: linksLista.length ? JSON.stringify(linksLista) : '',
+            texto_pagina: ler('textoPagina'),
+            nome_imagem: arquivoImagemSelecionado ? obterNomeArquivoImagem(arquivoImagemSelecionado) : ler('nomeImagem'),
+            url_imagem: ler('urlImagem'),
+            largura_imagem: ler('larguraImagem'),
+            alt_imagem: ler('altImagem'),
+            alt_text_imagem: ler('altTextImagem'),
+            incluir_lista: marcado('incluirLista') ? '1' : '0',
+            incluir_tabela: marcado('incluirTabela') ? '1' : '0',
+            incluir_rodape: marcado('incluirRodape') ? '1' : '0',
+            incluir_card: marcado('incluirCard') ? '1' : '0',
+            incluir_formulario: marcado('incluirFormulario') ? '1' : '0',
+            texto_botao: ler('textoBotao', 'Saiba mais'),
+            link_botao: ler('linkBotao', 'https://exemplo.com'),
+            cor_botao: ler('corBotao', '#5b6af0'),
+            cor_botao_hover: ler('corBotaoHover', '#4a59df'),
+            ordem_elementos: ler('ordemElementos', 'texto-imagem-lista-tabela'),
+            css_customizado: css,
+            html_customizado: html
+        };
+
+        Object.entries(campos).forEach(([chave, valor]) => {
+            dados.append(chave, valor);
+        });
+    }
+
     async function baixarZip() {
         atualizarSaida();
         const raiz = buscar('pageMaker');
         const nomeArquivo = obterNomeArquivo();
+        const html = gerarHtml(true);
+        const css = buscar('codeCSS').value;
         const dados = new FormData();
         dados.append('nomeArquivo', nomeArquivo);
-        dados.append('html', gerarHtml(true));
-        dados.append('css', buscar('codeCSS').value);
+        dados.append('html', html);
+        dados.append('css', css);
+        anexarDadosEstilo(dados, html, css);
+        anexarDadosEstilo(dados, html, css);
         if (arquivoImagemSelecionado) {
             dados.append('imagem', arquivoImagemSelecionado, arquivoImagemSelecionado.name);
             dados.append('nomeImagemArquivo', obterNomeArquivoImagem(arquivoImagemSelecionado));
@@ -319,6 +380,7 @@ img { max-width: 100%; width: ${largura === 'auto' ? 'auto' : largura + 'px'}; }
         dados.append('nomeArquivo', nomeArquivo);
         dados.append('html', html);
         dados.append('css', css);
+        anexarDadosEstilo(dados, html, css);
 
         try {
             const resp = await fetch(`${raiz.dataset.urlBase}/projetos/pagemaker/salvar-historico`, {

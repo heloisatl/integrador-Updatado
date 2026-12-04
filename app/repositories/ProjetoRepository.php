@@ -14,7 +14,7 @@ class ProjetoRepository{
 
 
     public function insert(Projeto $projeto){
-        $sql = "INSERT INTO `mvc_creator`.`projeto`(id_usuario,fk_banco,fk_estilo,nome_projeto,data_criacao,prazo_de_vida,caminho_armazenamento,comentarios,views,ultimo_download)
+        $sql = "INSERT INTO `projeto`(id_usuario,fk_banco,fk_estilo,nome_projeto,data_criacao,prazo_de_vida,caminho_armazenamento,comentarios,views,ultimo_download)
          VALUES (?,?,?,?,?,?,?,?,?,?);";
         $stm = $this->conn->prepare($sql);
         $stm->execute($this->projetoParams($projeto));
@@ -232,7 +232,7 @@ class ProjetoRepository{
     private function projetoParams(Projeto $projeto){
         
         return [$projeto->getFk_usuario() ?? 1,
-        $projeto->getFk_banco() ?? 1,
+        $projeto->getFk_banco(),
         $projeto->getFk_estilo() ?? null,
         $projeto->getNome_projeto() ?? '',
         $projeto->getData_criacao() ?? 'NOW',

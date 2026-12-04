@@ -6,7 +6,7 @@ namespace app\models;
 class Projeto{
     private int $id_projeto;
     private int $fk_usuario;
-    private int $fk_banco;
+    private ?int $fk_banco;
     private ?int $fk_estilo;
     private string $nome_projeto;
     private string $data_criacao;

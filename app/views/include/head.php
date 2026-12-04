@@ -493,10 +493,17 @@
         }
 
         /* Estado ativo gerenciado dinamicamente pelo PHP */
-        .sb-item.active {
+        .sb-item.active,
+        .sb-item:focus-visible {
             background-color: var(--accent);
             color: #ffffff;
             font-weight: 500;
+            outline: none;
+        }
+
+        .sb-item.active:hover {
+            background-color: var(--accent-h, #4a59df);
+            color: #ffffff;
         }
 
         .sb-icon {

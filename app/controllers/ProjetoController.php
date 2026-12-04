@@ -7,6 +7,7 @@ use app\models\Projeto;
 use app\models\Tabela;
 use app\models\Atributo;
 use app\services\ProjetoService;
+use app\services\EstiloService;
 use app\services\BancoService;
 use app\services\TabelaService;
 use app\services\AtributoService;
@@ -19,6 +20,7 @@ use app\services\UsuarioService;
 
 class ProjetoController extends Controller{
     private ?ProjetoService $projetoService = null;
+    private ?EstiloService $estiloService = null;
 
     public function __construct(){
         // Lazy-loading de ProjetoService para garantir que visitantes não instanciem DAOs/Repositories (RN 01 / FA01)
@@ -29,6 +31,13 @@ class ProjetoController extends Controller{
             $this->projetoService = new ProjetoService();
         }
         return $this->projetoService;
+    }
+
+    private function getEstiloService(): EstiloService {
+        if ($this->estiloService === null) {
+            $this->estiloService = new EstiloService();
+        }
+        return $this->estiloService;
     }
 
     
@@ -1754,6 +1763,8 @@ PHP;
                 throw new \RuntimeException('Não foi possível criar o arquivo ZIP.');
             }
 
+            $this->salvarEstiloEProjetoPageMaker($nome, $_POST, $html, $css, 'pagemaker/downloads/' . $nome . '.zip');
+
             // Registra a criação da página no histórico do usuário
             $this->registrarProjetoNoHistorico($nome, 'PageMaker', [
                 'nome'        => $nome,
@@ -1774,6 +1785,80 @@ PHP;
         }
     }
 
+    private function salvarEstiloEProjetoPageMaker(string $nome, array $post, string $html, string $css, string $caminhoArmazenamento): ?int {
+        $idUsuario = $this->getHistoricoUsuarioIdOpcional();
+        if (!$idUsuario) {
+            return null;
+        }
+
+        try {
+            $dadosEstilo = [
+                'nome_arquivo'           => $post['nome_arquivo'] ?? ($nome . '.html'),
+                'texto_cabecalho'        => $post['texto_cabecalho'] ?? 'Meu Projeto',
+                'titulo_aba'             => $post['titulo_aba'] ?? 'Meu Projeto',
+                'cor_fundo'              => $post['cor_fundo'] ?? '#ffffff',
+                'cor_fonte'              => $post['cor_fonte'] ?? '#000000',
+                'tamanho_fonte'          => $post['tamanho_fonte'] ?? 'medium',
+                'tipo_layout'            => $post['tipo_layout'] ?? '1',
+                'alinhamento_horizontal' => $post['alinhamento_horizontal'] ?? 'flex-start',
+                'alinhamento_vertical'   => $post['alinhamento_vertical'] ?? 'flex-start',
+                'margem_pagina'          => (int) ($post['margem_pagina'] ?? 24),
+                'preenchimento_pagina'   => (int) ($post['preenchimento_pagina'] ?? 24),
+                'cabecalho_fixo'         => !empty($post['cabecalho_fixo']),
+                'url_fonte'              => ($post['url_fonte'] ?? '') !== '' ? $post['url_fonte'] : null,
+                'peso_fonte'             => $post['peso_fonte'] ?? '400',
+                'altura_linha'           => (float) ($post['altura_linha'] ?? 1.5),
+                'raio_borda'             => (int) ($post['raio_borda'] ?? 8),
+                'tipo_sombra'            => $post['tipo_sombra'] ?? 'none',
+                'imagem_fundo'           => ($post['imagem_fundo'] ?? '') !== '' ? $post['imagem_fundo'] : null,
+                'cor_gradiente_inicial'  => $post['cor_gradiente_inicial'] ?? '#ffffff',
+                'cor_gradiente_final'    => $post['cor_gradiente_final'] ?? '#e8e8ff',
+                'opacidade_fundo'        => (int) ($post['opacidade_fundo'] ?? 100),
+                'sem_navegacao'          => !empty($post['sem_navegacao']),
+                'cor_links'              => $post['cor_links'] ?? '#0000ff',
+                'estilo_links'           => (int) ($post['estilo_links'] ?? 1),
+                'links'                  => ($post['links'] ?? '') !== '' ? $post['links'] : null,
+                'texto_pagina'           => ($post['texto_pagina'] ?? '') !== '' ? $post['texto_pagina'] : null,
+                'nome_imagem'            => ($post['nome_imagem'] ?? '') !== '' ? $post['nome_imagem'] : null,
+                'url_imagem'             => ($post['url_imagem'] ?? '') !== '' ? $post['url_imagem'] : null,
+                'largura_imagem'         => isset($post['largura_imagem']) && $post['largura_imagem'] !== '' ? (int) $post['largura_imagem'] : null,
+                'alt_imagem'             => ($post['alt_imagem'] ?? '') !== '' ? $post['alt_imagem'] : null,
+                'alt_text_imagem'        => ($post['alt_text_imagem'] ?? '') !== '' ? $post['alt_text_imagem'] : null,
+                'incluir_lista'          => !empty($post['incluir_lista']),
+                'incluir_tabela'         => !empty($post['incluir_tabela']),
+                'incluir_rodape'         => !empty($post['incluir_rodape']),
+                'incluir_card'           => !empty($post['incluir_card']),
+                'incluir_formulario'     => !empty($post['incluir_formulario']),
+                'texto_botao'            => $post['texto_botao'] ?? 'Saiba mais',
+                'link_botao'             => $post['link_botao'] ?? 'https://exemplo.com',
+                'cor_botao'              => $post['cor_botao'] ?? '#5b6af0',
+                'cor_botao_hover'        => $post['cor_botao_hover'] ?? '#4a59df',
+                'ordem_elementos'        => $post['ordem_elementos'] ?? 'texto-imagem-lista-tabela',
+                'css_customizado'        => $css,
+                'html_customizado'       => $html,
+            ];
+
+            $idEstilo = $this->getEstiloService()->criarDeArray($dadosEstilo);
+            if ($idEstilo) {
+                $projeto = new Projeto(
+                    $idUsuario,
+                    null,
+                    (int) $idEstilo,
+                    $nome,
+                    date('Y-m-d H:i:s'),
+                    ['caminho_armazenamento' => $caminhoArmazenamento],
+                    null
+                );
+                $this->getProjetoService()->insert($projeto);
+                return (int) $idEstilo;
+            }
+        } catch (\Throwable $t) {
+            // Não interrompe o fluxo caso o banco esteja indisponível
+        }
+
+        return null;
+    }
+
     public function salvarPageMakerHistorico(): void {
         $this->autenticacaoRequired();
 
@@ -1790,11 +1875,14 @@ PHP;
             return;
         }
 
+        $idEstilo = $this->salvarEstiloEProjetoPageMaker($nome, $_POST, $html, $css, 'pagemaker/historico/' . $nome . '.html');
+
         $item = $this->registrarProjetoNoHistorico($nome, 'PageMaker', [
             'nome'        => $nome,
             'arquivo'     => $nome . '.html',
             'html'        => $html,
             'css'         => $css,
+            'id_estilo'   => $idEstilo,
             'gerado_em'   => date('c'),
             'tipo'        => 'PageMaker',
         ]);

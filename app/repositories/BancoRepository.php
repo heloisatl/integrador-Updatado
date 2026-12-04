@@ -14,13 +14,23 @@ class BancoRepository{
         $this->conn = ConnectionFactory::getConnection();
     }
 
+    private function hashSenhaBanco(?string $senha): ?string {
+        if ($senha === null || $senha === '') {
+            return $senha;
+        }
+        if (password_get_info($senha)['algo'] !== null) {
+            return $senha;
+        }
+        return password_hash($senha, PASSWORD_DEFAULT);
+    }
+
     public function insert($fk_usuario,$nome_banco,$usuario_banco,$senha_banco,$host,$porta){
         $sql = "INSERT INTO banco(fk_usuario,nome_banco,usuario_banco,senha_banco,host,porta) VALUES (:fk_usuario,:nome_banco,:usuario_banco,:senha_banco,:host,:porta);";
         $stm = $this->conn->prepare($sql);
         $stm->bindValue(':fk_usuario',$fk_usuario);
         $stm->bindValue(':nome_banco',$nome_banco);
         $stm->bindValue(':usuario_banco',$usuario_banco);
-        $stm->bindValue(':senha_banco',$senha_banco);
+        $stm->bindValue(':senha_banco',$this->hashSenhaBanco($senha_banco));
         $stm->bindValue(':host',$host);
         $stm->bindValue(':porta',$porta);
         $ok = $stm->execute();
@@ -103,7 +113,7 @@ class BancoRepository{
         $stm = $this->conn->prepare($sql);
         $stm->bindValue(':nome_banco', $nome_banco);
         $stm->bindValue(':usuario_banco', $usuario_banco);
-        $stm->bindValue(':senha_banco', $senha_banco);
+        $stm->bindValue(':senha_banco', $this->hashSenhaBanco($senha_banco));
         $stm->bindValue(':host', $host);
         $stm->bindValue(':porta', $porta);
         $stm->bindValue(':id_banco', $id_banco);
