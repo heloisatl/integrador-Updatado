@@ -27,7 +27,7 @@
         </div>
     <?php endif; ?>
 
-    <form method="POST" action="<?= URL_BASE ?>/usuarios/salvar">
+    <form method="POST" action="<?= URL_BASE ?>/usuarios/salvar" novalidate>
         <!-- Seção 1: Credenciais e Dados de Acesso -->
         <div class="form-section-header">
             <span class="form-section-icon"><i class="bi bi-person-badge"></i></span>
@@ -40,22 +40,22 @@
         <div class="form-grid-2">
             <div class="form-group">
                 <label for="nome">Nome Completo *</label>
-                <input type="text" id="nome" name="nome" placeholder="Digite o nome completo" value="<?= htmlspecialchars($nome ?? '') ?>" required>
+                <input type="text" id="nome" name="nome" placeholder="Digite o nome completo" value="<?= htmlspecialchars($nome ?? '', ENT_QUOTES, 'UTF-8') ?>">
             </div>
 
             <div class="form-group">
                 <label for="email">Email *</label>
-                <input type="email" id="email" name="email" placeholder="seu@email.com" value="<?= htmlspecialchars($email ?? '') ?>" required>
+                <input type="email" id="email" name="email" placeholder="seu@email.com" value="<?= htmlspecialchars($email ?? '', ENT_QUOTES, 'UTF-8') ?>">
             </div>
 
             <div class="form-group">
                 <label for="senha">Senha *</label>
-                <input type="password" id="senha" name="senha" placeholder="Digite uma senha segura" required>
+                <input type="password" id="senha" name="senha" placeholder="Digite uma senha segura" value="<?= htmlspecialchars($senha ?? '', ENT_QUOTES, 'UTF-8') ?>">
             </div>
 
             <div class="form-group">
                 <label for="tipo_perfil">Tipo de Perfil *</label>
-                <select id="tipo_perfil" name="tipo_perfil" required>
+                <select id="tipo_perfil" name="tipo_perfil">
                     <option value="">Selecione um perfil</option>
                     <option value="admin" <?= (($tipo_perfil ?? '') === 'admin') ? 'selected' : '' ?>>Administrador</option>
                     <option value="usuario" <?= (($tipo_perfil ?? '') === 'usuario') ? 'selected' : '' ?>>Usuário</option>

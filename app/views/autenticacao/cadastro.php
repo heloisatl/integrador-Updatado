@@ -193,21 +193,21 @@
             <div class="alert"><?= htmlspecialchars($erro) ?></div>
         <?php endif; ?>
 
-        <form method="POST" action="<?= URL_BASE ?>/cadastro/salvar">
+        <form method="POST" action="<?= URL_BASE ?>/cadastro/salvar" novalidate>
             <div class="form-group">
                 <label for="nome">Nome</label>
-                <input type="text" id="nome" name="nome" required>
+                <input type="text" id="nome" name="nome" value="<?= htmlspecialchars($nome ?? '', ENT_QUOTES, 'UTF-8') ?>">
             </div>
 
             <div class="form-group">
                 <label for="email">E-mail</label>
-                <input type="email" id="email" name="email" required>
+                <input type="email" id="email" name="email" value="<?= htmlspecialchars($email ?? '', ENT_QUOTES, 'UTF-8') ?>">
             </div>
 
             <div class="form-group">
                 <label for="senha">Senha</label>
                 <div class="password-wrapper">
-                    <input type="password" id="senha" name="senha" required>
+                    <input type="password" id="senha" name="senha" value="<?= htmlspecialchars($senha ?? '', ENT_QUOTES, 'UTF-8') ?>">
                     <button type="button" id="toggleSenha" class="btn-toggle-password" title="Mostrar/ocultar senha">
                         <i class="bi bi-eye" id="iconeOlho"></i>
                     </button>

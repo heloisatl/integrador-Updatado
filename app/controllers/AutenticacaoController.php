@@ -196,15 +196,46 @@ class AutenticacaoController extends Controller
             unset($_SESSION['flash_erro']);
         }
 
+        if (!empty($_SESSION['flash_dados']) && is_array($_SESSION['flash_dados'])) {
+            $dados['nome'] = $_SESSION['flash_dados']['nome'] ?? '';
+            $dados['email'] = $_SESSION['flash_dados']['email'] ?? '';
+            $dados['senha'] = $_SESSION['flash_dados']['senha'] ?? '';
+            unset($_SESSION['flash_dados']);
+        }
+
         $this->view('autenticacao/cadastro', $dados);
     }
 
     public function salvarCadastro(): void
     {
+        $nome = trim((string) ($_POST['nome'] ?? ''));
+        $email = trim((string) ($_POST['email'] ?? ''));
+        $senha = (string) ($_POST['senha'] ?? '');
+
+        $dadosForm = [
+            'nome' => $nome,
+            'email' => $email,
+            'senha' => $senha,
+        ];
+
+        if ($nome === '' || $email === '' || $senha === '') {
+            $_SESSION['flash_erro'] = 'Preencha todos os campos obrigatórios (nome, e-mail e senha).';
+            $_SESSION['flash_dados'] = $dadosForm;
+            $this->redirect(URL_BASE . '/cadastro');
+            return;
+        }
+
+        if (!filter_var($email, FILTER_VALIDATE_EMAIL)) {
+            $_SESSION['flash_erro'] = 'Informe um endereço de e-mail válido.';
+            $_SESSION['flash_dados'] = $dadosForm;
+            $this->redirect(URL_BASE . '/cadastro');
+            return;
+        }
+
         $dados = [
-            'nome' => trim((string) ($_POST['nome'] ?? '')),
-            'email' => trim((string) ($_POST['email'] ?? '')),
-            'senha' => (string) ($_POST['senha'] ?? ''),
+            'nome' => $nome,
+            'email' => $email,
+            'senha' => $senha,
             'tipo_perfil' => 'usuario',
             'usuario_banco' => '',
             'servidor' => 'localhost',
@@ -214,9 +245,11 @@ class AutenticacaoController extends Controller
             \app\services\LogService::registrar('Novo cadastro de usuário realizado: ' . $dados['nome']);
             $_SESSION['flash_sucesso'] = 'Cadastro realizado com sucesso. Faça login para entrar.';
             $this->redirect(URL_BASE . '/login');
+            return;
         }
 
         $_SESSION['flash_erro'] = 'Não foi possível realizar o cadastro. Verifique se o e-mail já está cadastrado ou se os dados estão corretos.';
+        $_SESSION['flash_dados'] = $dadosForm;
         $this->redirect(URL_BASE . '/cadastro');
     }
 

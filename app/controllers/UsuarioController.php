@@ -86,19 +86,31 @@ class UsuarioController extends Controller {
         $this->adminRequired();
 
         $dados = [
-            'nome' => $_POST['nome'] ?? '',
-            'email' => $_POST['email'] ?? '',
-            'senha' => $_POST['senha'] ?? '',
-            'usuario_banco' => $_POST['usuario_banco'] ?? '',
-            'servidor' => $_POST['servidor'] ?? '',
-            'tipo_perfil' => $_POST['tipo_perfil'] ?? '',
+            'nome' => trim((string) ($_POST['nome'] ?? '')),
+            'email' => trim((string) ($_POST['email'] ?? '')),
+            'senha' => (string) ($_POST['senha'] ?? ''),
+            'usuario_banco' => trim((string) ($_POST['usuario_banco'] ?? '')),
+            'servidor' => trim((string) ($_POST['servidor'] ?? '')),
+            'tipo_perfil' => trim((string) ($_POST['tipo_perfil'] ?? '')),
         ];
+
+        if ($dados['nome'] === '' || $dados['email'] === '' || $dados['senha'] === '' || $dados['tipo_perfil'] === '') {
+            $dados['erro'] = 'Preencha todos os campos obrigatórios (nome, e-mail, senha e tipo de perfil).';
+            $this->view('usuarios/usuario_create', $dados);
+            return;
+        }
+
+        if (!filter_var($dados['email'], FILTER_VALIDATE_EMAIL)) {
+            $dados['erro'] = 'Informe um endereço de e-mail válido.';
+            $this->view('usuarios/usuario_create', $dados);
+            return;
+        }
 
         if ($this->service->createUsuario($dados)) {
             \app\services\LogService::registrar("Novo usuário cadastrado pelo Administrador: " . $dados['nome']);
             $this->redirect(URL_BASE . '/usuarios');
         } else {
-            $dados['erro'] = 'Não foi possível cadastrar o usuário. Verifique os dados informados.';
+            $dados['erro'] = 'Não foi possível cadastrar o usuário. Verifique se o e-mail já está cadastrado ou se os dados informados estão corretos.';
             $this->view('usuarios/usuario_create', $dados);
         }
     }
